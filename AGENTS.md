@@ -2,6 +2,12 @@
 
 Public futures spread research engine. The certified path is fixture-only and backtest-only; public visibility does not authorize live broker integration, credentials, or real orders.
 
+## 先选运行路径
+
+根目录按 README 的“环境”使用 `requirements.lock` 安装，锁由 Python 3.10 构建。下面的可编辑开发安装适用于日常开发。检查样例输入时用
+`qfs-certified-backtest --config config/certified_local_sample_v1.yaml --preflight`，修改回放时运行 `python -m pytest -q tests/test_certified_backtest.py`。
+旧研究命令只验证旧策略。改动海外期货或宏观代码时，按 `international/README.md` 或 `macro/README.md` 选择相应环境并在子项目内验证。根目录测试不能替代这些检查。
+
 ## Commands
 
 ```bash

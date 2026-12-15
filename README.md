@@ -1,7 +1,15 @@
 # 期货价差回测框架 (quant-futures-spread)
 
-外汇现货／远期、国债利率、公司债与债券 ETF 的独立研究应用见 [macro/README.md](macro/README.md)。
-该研究应用具有独立环境、输入与验证范围，不属于下述认证回测。
+选择研究入口后，在 Quant Studio 的运行配置中，把表内的键指向相应环境的 Python 可执行文件。
+
+| 研究问题 | 本地入口 | Studio 模板示例 | 解释器配置键 |
+|---|---|---|---|
+| 国内价差如何换月、记账 | [仓内合成样例](config/certified_local_sample_v1.yaml) | `futures-spread-fixture` | `quant-futures-spread` |
+| 海外期货与指数基差如何回放 | [international](international/README.md) | `global-futures-research`、`global-index-basis` | `quant-futures-global` |
+| 如何研究外汇、利率、公司债与债券 ETF | [macro](macro/README.md) | `macro-fx-research`、`macro-bond-replay` | `quant-macro` |
+| 外汇与利率期货如何换月 | [macro 期货入口](macro/README.md)，另需海外期货依赖 | `fx-futures-research`、`rates-futures-research` | `quant-macro-futures` |
+
+初次使用可从根目录按下文“环境”安装，再执行第一条只读预检，核对事件区间和资金。海外和宏观子项目使用各自的 Python 3.12 环境和验证范围。现有 `run_backtest.py --research-only` 仍可用于旧策略研究。
 
 本版本`0.3.2`完成M8运行时发布列车升级。认证入口继续只支持确定性回测，不改变策略、撮合、
 账本或历史`standard/v1`语义；信号只能产生腿级订单意图，成交、费用、滑点、换月、保证金
@@ -35,7 +43,7 @@ qfs-certified-backtest --config config/certified_local_sample_v1.yaml --output-r
 
 预检通过只说明静态输入适用于仓内样例路径。双腿完整成交、流动性、保证金与成交风险仍由原生QExec回放判断。
 它不证明真实历史市场适用性，也不验证输出位置可写或替代正式运行的源码身份检查。
-此接口为统一入口提供只读能力；完整Studio模板及结果展示另行验收。
+Studio 的 `futures-spread-fixture` 调用相同的预检。要确认工作台接入成功，还需运行样例并核对结果页的成交、保证金和人民币净值。
 
 ## 环境
 
