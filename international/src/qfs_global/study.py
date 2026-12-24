@@ -104,6 +104,8 @@ def preflight(bundle, raw):
             q.settlement is None or q.settlement <= 0
             for q in bundle.quotes
             if bundle.contract(q.instrument_id).product == config["product"]
+            and (not config["start"] or q.session >= config["start"])
+            and (not config["end"] or q.session <= config["end"])
         ):
             raise ValueError(
                 "futures replay needs explicit positive settlement prices; OHLC alone is analysis-only"
@@ -122,7 +124,7 @@ def preflight(bundle, raw):
         "investable": False,
         "mode": config["mode"],
         "product": config["product"],
-        "roll_basis": "previous observed volume/expiry; next observed daily open execution",
+        "roll_basis": "latest available target before modeled session open; scheduled final exit",
         "settlement": "explicit settlement; no settlement inferred from close",
         "margin": "sum of declared per-contract margin, no calendar offsets",
     }
@@ -174,14 +176,16 @@ def run(bundle_path, raw, output):
             tables[name + ".csv"] = replayed[name]
         previous = None
         rolls = []
-        for row in replayed["decisions"]:
+        for row in replayed["executions"]:
             if row["targets"] != previous:
                 rolls.append(
                     {
                         "decision_at": row["decision_at"],
                         "previous_targets": str(previous or {}),
                         "next_targets": str(row["targets"]),
-                        "execution": "next observed bar open",
+                        "execution": row["reason"],
+                        "fill_at": row["fill_at"],
+                        "session": row["session"],
                     }
                 )
             previous = row["targets"]
@@ -194,6 +198,7 @@ def run(bundle_path, raw, output):
         "config": config,
         "final_account": replayed.get("final_account"),
         "decisions": replayed.get("decisions", []),
+        "executions": replayed.get("executions", []),
         "roll_basis": check["roll_basis"],
         "margin": check["margin"],
         "limits": bundle.manifest["limits"]

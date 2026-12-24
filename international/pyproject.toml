@@ -7,8 +7,8 @@ name = "quant-futures-global"
 version = "0.1.0"
 description = "International futures chains, calendar spreads and causal roll research"
 requires-python = ">=3.12"
-dependencies = ["quant-data-kit @ git+https://github.com/PureSaber/quant-data-kit.git@ab17ee7b8c417aa72a9707106f5455beba965b76",
-"quant-execution @ git+https://github.com/PureSaber/quant-execution.git@9aecdcc4547e1906eb08c2053513a2a206ccdbf6"]
+dependencies = ["quant-data-kit @ git+https://github.com/PureSaber/quant-data-kit.git@a84c7306a2f3ad6d2f2c90901d6525d091ab49d6",
+"quant-execution @ git+https://github.com/PureSaber/quant-execution.git@6e1fe4504d3a1575f0680ee63455d5484ef09ba8"]
 
 [project.optional-dependencies]
 dev = ["pytest>=9", "pytest-cov>=7", "ruff==0.16.10"]
