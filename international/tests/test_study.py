@@ -17,7 +17,14 @@ def test_complete_research_roll_and_flat_finish(tmp_path, strategy, rule):
     assert all(float(q) == 0 for q in result["final_account"]["positions"].values())
     assert (tmp_path / "out" / "rolls.csv").is_file()
     assert len(result["decisions"]) > 10
-    assert "next observed" in result["roll_basis"]
+    assert "modeled session open" in result["roll_basis"]
+    assert result["executions"]
+    for event in result["executions"]:
+        if event["reason"] == "scheduled_final_exit":
+            assert event["decision_at"] is None and event["targets"] == {}
+        else:
+            assert event["decision_at"] < event["fill_at"]
+    assert result["executions"][-1]["targets"] == {}
 
 
 def test_volume_selection_uses_only_supplied_observation(tmp_path):
