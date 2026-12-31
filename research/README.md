@@ -65,3 +65,19 @@ python tools/analyze_factor_pnl.py --glob "factor_*"
 | factor_breakout_down_15 | breakout_down_60 | 15 min |
 | factor_combo_mid_pct_15 | mid_dev 门控 + pct_rank | 15 min |
 | example_dom_sub | z_close (框架 baseline) | — |
+
+## 对照交割前后的换月日
+
+[delivery_roll](common/roll_rules.py) 用交易所日历生成每日收盘后持有的合约。传入按到期日排列的合约和从首笔建仓日开始、覆盖最后交割日的交易日历。名义交割日遇休市顺延到下一交易日。示例用两只假设合约，日历仅供演示。
+
+~~~python
+import pandas as pd
+from research.common.roll_rules import delivery_roll
+
+days = pd.bdate_range("2025-01-02", periods=8)
+contracts = [("A", days[2]), ("B", days[6])]
+paused = delivery_roll(days, contracts)
+continuous = delivery_roll(days, contracts, pause=False)
+~~~
+
+默认在交割前一个交易日收盘退出，交割后首个交易日收盘再进。示例中前一种结果为 `A, 空仓, 空仓, B, B, 空仓`。设置 `pause=False` 会在退出时直接换入下一合约。两种结果都截止到最后一笔退出日，空仓用 `None` 表示。函数只产生研究用的持仓日程，费用和资金结算由调用方计算。
